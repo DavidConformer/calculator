@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shipping Savings Calculator – Conformer Products</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #1b3b5d;
+      --navy-dark:  #132c46;
+      --blue:       #4ba2e5;
+      --blue-light: #eaf4fa;
+      --blue-mid:   #265281;
+      --white:      #ffffff;
+      --gray-text:  #5a6a7a;
+      --gray-line:  #d5e4ef;
+      --shadow-sm:  0 2px 12px rgba(27,59,93,0.10);
+      --shadow-md:  0 6px 32px rgba(27,59,93,0.14);
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--blue-light);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: var(--navy);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .site-header img { height: 44px; }
+
+    .site-header a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .site-header a:hover { color: #fff; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--blue-mid) 100%);
+      text-align: center;
+      padding: 56px 24px 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px
+      ), repeating-linear-gradient(
+        90deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px
+      );
+    }
+
+    .hero-label {
+      display: inline-block;
+      background: rgba(75,162,229,0.25);
+      color: var(--blue);
+      border: 1px solid rgba(75,162,229,0.4);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.2;
+      max-width: 640px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .hero h1 span { color: var(--blue); }
+
+    .hero p {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.72);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.7;
+      position: relative;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      max-width: 1000px;
+      margin: -32px auto 0;
+      padding: 0 20px 64px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+      .site-header { padding: 14px 20px; }
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 20px;
+    }
+
+    /* ── INPUTS ── */
+    .field { margin-bottom: 18px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-wrap .pre,
+    .input-wrap .suf {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.88rem;
+      color: var(--gray-text);
+      font-weight: 500;
+      pointer-events: none;
+    }
+    .input-wrap .pre { left: 12px; }
+    .input-wrap .suf { right: 12px; }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 36px 11px 28px;
+      border: 1.5px solid var(--gray-line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--navy);
+      font-weight: 600;
+      background: var(--blue-light);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      border-color: var(--blue);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(75,162,229,0.18);
+    }
+
+    .hint {
+      font-size: 0.72rem;
+      color: var(--gray-text);
+      margin-top: 4px;
+    }
+
+    .card-footnote {
+      font-size: 0.70rem;
+      color: var(--gray-text);
+      font-style: italic;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--gray-line);
+    }
+
+    /* ── RESULTS CARD ── */
+    .results-card {
+      background: linear-gradient(145deg, var(--navy) 0%, var(--blue-mid) 100%);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      color: white;
+    }
+
+    .results-card .card-label { color: rgba(255,255,255,0.55); }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.875rem;
+    }
+    .result-row:last-of-type { border-bottom: none; }
+    .result-row .rl { color: rgba(255,255,255,0.75); }
+    .result-row .rv { font-weight: 700; }
+
+    /* Results card inner layout when full-width */
+    .results-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .results-inner { grid-template-columns: 1fr; }
+    }
+
+    .savings-box {
+      background: rgba(75,162,229,0.18);
+      border: 1px solid rgba(75,162,229,0.3);
+      border-radius: 12px;
+      text-align: center;
+      padding: 24px 32px;
+      white-space: nowrap;
+    }
+    .savings-box .lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 6px;
+    }
+    .savings-box .amount {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -1.5px;
+      line-height: 1;
+    }
+    .savings-box .sublbl {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 6px;
+    }
+    .savings-box .amount.negative { color: #ef9a9a; }
+
+    /* ── FULL WIDTH GRID ITEMS ── */
+    .full-width, .compare-card { grid-column: 1 / -1; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      background: var(--blue-light);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    thead th:first-child { border-radius: 10px 0 0 10px; }
+    thead th:last-child  { border-radius: 0 10px 10px 0; }
+
+    tbody tr:hover { background: rgba(75,162,229,0.05); }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--gray-line);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .col-label { font-weight: 500; color: var(--navy); }
+    .col-current { color: #c0392b; font-weight: 600; }
+    .col-new { color: #1b6e2f; font-weight: 600; }
+    .col-save { color: var(--blue-mid); font-weight: 700; }
+    .col-save.negative { color: #c0392b; }
+
+    .row-total td { font-weight: 700; }
+    .row-total { background: rgba(75,162,229,0.06); }
+
+    /* ── ACTION BUTTONS ── */
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--navy);
+      border: 1.5px solid var(--gray-line);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: white;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--navy);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+      z-index: 1000;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: var(--navy-dark);
+      color: rgba(255,255,255,0.5);
+      text-align: center;
+      padding: 24px;
+      font-size: 0.78rem;
+    }
+    .footer a { color: var(--blue); text-decoration: none; }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: white; }
+      .site-header { background: white; border-bottom: 2px solid var(--navy); }
+      .site-header img { filter: none; }
+      .hero { background: var(--navy) !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .results-card { background: var(--navy) !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .actions, .toast, .footer { display: none; }
+      .main { margin-top: 16px; }
+      .savings-box .amount { color: #1a6fd4 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <a href="https://conformer.com" target="_blank">
+      <img src="https://conformer.com/wp-content/uploads/elementor/thumbs/ConformerProductsWhite-rdco9gkcnzq9i9qarz2rdebb2zgiyj9rlh7xhi5l34.png"
+           alt="Conformer Products" />
+    </a>
+    <a href="https://conformer.com" target="_blank">conformer.com</a>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-label">Free Tool</div>
+    <h1>Shipping Savings <span>Calculator</span></h1>
+    <p>See how much you could save per month — and per year — by switching from poly mailers to Conformer Mailers and USPS flat rates.</p>
+  </section>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="grid">
+
+      <!-- Volume — full width -->
+      <div class="card full-width">
+        <div class="card-label">Shipping Volume</div>
+        <div class="field" style="max-width:360px">
+          <label for="volume">Monthly Shipping Volume</label>
+          <div class="input-wrap">
+            <input type="number" id="volume" min="0" value="10000" />
+            <span class="suf">pcs / mo</span>
+          </div>
+          <div class="hint">Number of packages you ship each month</div>
+        </div>
+      </div>
+
+      <!-- Current costs -->
+      <div class="card">
+        <div class="card-label">Your Current Costs (Per Piece)</div>
+        <div class="field">
+          <label for="polyMailer">Poly Mailer Cost</label>
+          <div class="input-wrap">
+            <span class="pre">$</span>
+            <input type="number" id="polyMailer" min="0" step="0.001" value="0.24" />
+          </div>
+          <div class="hint">Cost of your poly mailer packaging per piece</div>
+        </div>
+        <div class="field">
+          <label for="parcelRate">Parcel Postage Rate</label>
+          <div class="input-wrap">
+            <span class="pre">$</span>
+            <input type="number" id="parcelRate" min="0" step="0.001" value="5.25" />
+          </div>
+          <div class="hint">USPS parcel postage cost per piece</div>
+        </div>
+        <p class="card-footnote">* Exact rates are determined by volume and package weights</p>
+      </div>
+
+      <!-- New costs -->
+      <div class="card">
+        <div class="card-label">Conformer Mailer Costs (Per Piece)</div>
+        <div class="field">
+          <label for="conformerCost">Conformer Mailer Cost</label>
+          <div class="input-wrap">
+            <span class="pre">$</span>
+            <input type="number" id="conformerCost" min="0" step="0.001" value="0.60" />
+          </div>
+          <div class="hint">Cost of Conformer Mailer packaging per piece</div>
+        </div>
+        <div class="field">
+          <label for="flatRate">USPS Flat Rate Postage</label>
+          <div class="input-wrap">
+            <span class="pre">$</span>
+            <input type="number" id="flatRate" min="0" step="0.001" value="2.44" />
+          </div>
+          <div class="hint">USPS flat postage rate per piece</div>
+        </div>
+        <p class="card-footnote">* Exact rates are determined by volume and package weights</p>
+      </div>
+
+      <!-- Results -->
+      <div class="results-card full-width">
+        <div class="card-label">Your Savings Summary</div>
+
+        <div class="results-inner">
+          <div>
+            <div class="result-row">
+              <span class="rl">Current cost per piece</span>
+              <span class="rv" id="r-current-piece">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rl">Conformer cost per piece</span>
+              <span class="rv" id="r-new-piece">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rl">Savings per piece</span>
+              <span class="rv" id="r-save-piece">—</span>
+            </div>
+            <div class="result-row">
+              <span class="rl">Monthly savings</span>
+              <span class="rv" id="r-monthly">—</span>
+            </div>
+          </div>
+
+          <div class="savings-box">
+            <div class="lbl">Estimated Annual Savings</div>
+            <div class="amount" id="r-annual">$0</div>
+            <div class="sublbl">Based on your monthly volume × 12 months</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison table -->
+      <div class="card compare-card">
+        <div class="card-label">Full Cost Breakdown</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Cost Component</th>
+              <th>Current (Poly + Parcel)</th>
+              <th>Conformer Mailer</th>
+              <th>Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-label">Packaging cost / piece</td>
+              <td class="col-current" id="t-poly">—</td>
+              <td class="col-new" id="t-conformer">—</td>
+              <td class="col-save" id="t-save-pkg">—</td>
+            </tr>
+            <tr>
+              <td class="col-label">Postage cost / piece</td>
+              <td class="col-current" id="t-parcel">—</td>
+              <td class="col-new" id="t-flat">—</td>
+              <td class="col-save" id="t-save-post">—</td>
+            </tr>
+            <tr class="row-total">
+              <td class="col-label">Total cost / piece</td>
+              <td class="col-current" id="t-total-cur">—</td>
+              <td class="col-new" id="t-total-new">—</td>
+              <td class="col-save" id="t-save-piece">—</td>
+            </tr>
+            <tr>
+              <td class="col-label">Monthly total</td>
+              <td class="col-current" id="t-month-cur">—</td>
+              <td class="col-new" id="t-month-new">—</td>
+              <td class="col-save" id="t-save-month">—</td>
+            </tr>
+            <tr class="row-total">
+              <td class="col-label">Annual total</td>
+              <td class="col-current" id="t-year-cur">—</td>
+              <td class="col-new" id="t-year-new">—</td>
+              <td class="col-save" id="t-save-year">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="actions">
+        <button class="btn btn-outline" onclick="copyLink()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Copy Shareable Link
+        </button>
+        <button class="btn btn-navy" onclick="window.print()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print / Save PDF
+        </button>
+        <a class="btn btn-primary" href="https://conformer.com" target="_blank">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Request a Custom Quote
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Link copied to clipboard!</div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    © Conformer Products. All calculations are estimates. &nbsp;|&nbsp;
+    <a href="https://conformer.com" target="_blank">conformer.com</a>
+  </footer>
+
+  <script>
+    const IDS = ['volume','polyMailer','parcelRate','conformerCost','flatRate'];
+    const PARAMS = ['v','p','r','c','f'];
+
+    const $ = id => document.getElementById(id);
+
+    const fmt = (n, dec) => {
+      dec = dec === undefined ? 2 : dec;
+      const sign = n < 0 ? '-' : '';
+      return sign + '$' + Math.abs(n).toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    };
+
+    function val(id) { return parseFloat($(id).value) || 0; }
+
+    function calculate() {
+      const volume   = val('volume');
+      const poly     = val('polyMailer');
+      const parcel   = val('parcelRate');
+      const conform  = val('conformerCost');
+      const flat     = val('flatRate');
+
+      const curPiece  = poly + parcel;
+      const newPiece  = conform + flat;
+      const savePiece = curPiece - newPiece;
+      const saveMonth = savePiece * volume;
+      const saveYear  = saveMonth * 12;
+
+      // Summary card
+      $('r-current-piece').textContent = fmt(curPiece);
+      $('r-new-piece').textContent     = fmt(newPiece);
+      $('r-save-piece').textContent    = fmt(savePiece);
+      $('r-monthly').textContent       = fmt(saveMonth);
+
+      const annualEl = $('r-annual');
+      annualEl.textContent = fmt(saveYear);
+      annualEl.className   = 'amount' + (saveYear < 0 ? ' negative' : '');
+
+      // Table
+      const savePkg  = poly - conform;
+      const savePost = parcel - flat;
+
+      set('t-poly',      fmt(poly));
+      set('t-conformer', fmt(conform));
+      set('t-parcel',    fmt(parcel));
+      set('t-flat',      fmt(flat));
+
+      setSave('t-save-pkg',   savePkg);
+      setSave('t-save-post',  savePost);
+
+      set('t-total-cur',  fmt(curPiece));
+      set('t-total-new',  fmt(newPiece));
+      setSave('t-save-piece', savePiece);
+
+      set('t-month-cur',  fmt(curPiece  * volume));
+      set('t-month-new',  fmt(newPiece  * volume));
+      setSave('t-save-month', saveMonth);
+
+      set('t-year-cur',   fmt(curPiece  * volume * 12));
+      set('t-year-new',   fmt(newPiece  * volume * 12));
+      setSave('t-save-year',  saveYear);
+    }
+
+    function set(id, text) {
+      $(id).textContent = text;
+    }
+
+    function setSave(id, n) {
+      const el = $(id);
+      el.textContent = fmt(n);
+      el.className   = 'col-save' + (n < 0 ? ' negative' : '');
+    }
+
+    // ── URL params ──
+    function buildURL() {
+      const url = new URL(window.location.href);
+      IDS.forEach((id, i) => {
+        url.searchParams.set(PARAMS[i], $(id).value || '0');
+      });
+      return url.toString();
+    }
+
+    function loadFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      IDS.forEach((id, i) => {
+        const v = params.get(PARAMS[i]);
+        if (v !== null) $(id).value = v;
+      });
+    }
+
+    function copyLink() {
+      const url = buildURL();
+      navigator.clipboard.writeText(url).then(function() {
+        showToast('Link copied to clipboard!');
+      }).catch(function() {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Link copied to clipboard!');
+      });
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function() { t.classList.remove('show'); }, 2800);
+    }
+
+    // Init
+    loadFromURL();
+    IDS.forEach(function(id) { $(id).addEventListener('input', calculate); });
+    calculate();
+  </script>
+</body>
+</html>
